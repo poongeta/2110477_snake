@@ -1,0 +1,137 @@
+import argparse
+import csv
+import json
+import os
+import statistics
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).parent
+RESULTS = HERE / "results"
+FIRST_PORT = 8100
+
+
+def start_bot(version, port, log_path):
+    env = {**os.environ, "VERSION": version, "PORT": str(port), "PYTHONUNBUFFERED": "1"}
+    with log_path.open("w") as log:
+        bot = subprocess.Popen([sys.executable, "main.py"], cwd=HERE, env=env, stdout=log, stderr=subprocess.STDOUT)
+    for _ in range(60):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}", timeout=1):
+                return bot
+        except OSError:
+            time.sleep(0.25)
+    bot.terminate()
+    raise RuntimeError(f"bot {version} did not start on port {port}")
+
+
+def play_game(cli, players, seed, log_path):
+    if seed % 2 == 0:
+        players = players[::-1]
+    command = [cli, "play", "-r", str(seed), "-o", str(log_path)]
+    for name, port in players:
+        command += ["-n", name, "-u", f"http://127.0.0.1:{port}"]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"game {seed} failed:\n{result.stderr[-2000:]}")
+
+
+def read_game(log_path, names):
+    lines = [json.loads(line) for line in log_path.read_text().splitlines() if line.strip()]
+    states = [line for line in lines if "board" in line]
+    result = lines[-1]
+    winner = None if result.get("isDraw") else result.get("winnerName")
+    game = {"winner": winner}
+    for name in names:
+        seen = [(state["turn"], snake) for state in states for snake in state["board"]["snakes"] if snake["name"] == name]
+        last_turn, last = seen[-1]
+        alive = name == winner
+        if alive:
+            death = None
+        elif last["health"] <= 1:
+            death = "starved"
+        else:
+            death = "collision"
+        times = [int(snake["latency"]) for _, snake in seen if snake["latency"]]
+        game[name] = {"turns": states[-1]["turn"] if alive else last_turn, "death": death, "times": times}
+    return game
+
+
+def read_depths(log_path):
+    return [int(line.split()[-1]) for line in log_path.read_text().splitlines() if " depth " in line]
+
+
+def summarize(games, me, rival, depths):
+    wins = sum(game["winner"] == me for game in games)
+    losses = sum(game["winner"] == rival for game in games)
+    draws = len(games) - wins - losses
+    mine = [game[me] for game in games]
+    times = [ms for side in mine for ms in side["times"]]
+    return {
+        "date": datetime.now().isoformat(timespec="seconds"),
+        "version": me,
+        "rival": rival,
+        "games": len(games),
+        "wins": wins,
+        "losses": losses,
+        "draws": draws,
+        "win_rate": round(wins / len(games), 3),
+        "avg_turns": round(statistics.mean(side["turns"] for side in mine), 1),
+        "rival_avg_turns": round(statistics.mean(game[rival]["turns"] for game in games), 1),
+        "starved": sum(side["death"] == "starved" for side in mine),
+        "collided": sum(side["death"] == "collision" for side in mine),
+        "median_ms": statistics.median(times) if times else "",
+        "max_ms": max(times) if times else "",
+        "avg_depth": round(statistics.mean(depths), 2) if depths else "",
+    }
+
+
+def save_row(row):
+    summary = RESULTS / "summary.csv"
+    is_new = not summary.exists()
+    with summary.open("a", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(row))
+        if is_new:
+            writer.writeheader()
+        writer.writerow(row)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Play one bot version against another and record the results.")
+    parser.add_argument("version", help="version to test, e.g. v2")
+    parser.add_argument("rival", help="version to play against, e.g. v0")
+    parser.add_argument("--games", type=int, default=100, help="number of games (default %(default)s)")
+    parser.add_argument("--cli", default="battlesnake", help="path to the Battlesnake rules CLI (default %(default)s)")
+    args = parser.parse_args()
+    if args.version == args.rival:
+        parser.error("version and rival must be different")
+
+    folder = RESULTS / f"{args.version}_vs_{args.rival}"
+    folder.mkdir(parents=True, exist_ok=True)
+    players = [(args.version, FIRST_PORT), (args.rival, FIRST_PORT + 1)]
+    bots = [start_bot(name, port, folder / f"{name}.log") for name, port in players]
+    games = []
+    try:
+        for seed in range(1, args.games + 1):
+            log_path = folder / f"{seed}.jsonl"
+            play_game(args.cli, players, seed, log_path)
+            game = read_game(log_path, [args.version, args.rival])
+            games.append(game)
+            wins = sum(g["winner"] == args.version for g in games)
+            print(f"game {seed}/{args.games}: winner {game['winner'] or 'draw'} ({wins} wins so far)")
+    finally:
+        for bot in bots:
+            bot.terminate()
+
+    row = summarize(games, args.version, args.rival, read_depths(folder / f"{args.version}.log"))
+    save_row(row)
+    for key, value in row.items():
+        print(f"{key}: {value}")
+
+
+if __name__ == "__main__":
+    main()

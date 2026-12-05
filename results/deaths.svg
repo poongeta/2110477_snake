@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" role="img" aria-label="How each version died against v0">
+<style>
+svg { --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+      --series-1: #257de0; --series-2: #f47230; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+        --series-1: #338ced; --series-2: #e76624; }
+}
+.title { font-size: 16px; font-weight: 600; fill: var(--ink); }
+.subtitle, .tick, .legend { font-size: 12px; fill: var(--ink-2); }
+.value { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.inside { font-size: 11px; font-weight: 600; fill: #ffffff; }
+.name { font-size: 13px; fill: var(--ink); }
+</style>
+<rect width="560" height="340" fill="var(--surface)"/>
+<text class="title" x="56" y="28">How each version died against v0</text>
+<text class="subtitle" x="56" y="48">Deaths out of 100 games; the number on top is the total</text>
+<line x1="56" x2="536" y1="296.0" y2="296.0" stroke="var(--axis)" stroke-width="1"/>
+<text class="tick" x="48" y="300.0" text-anchor="end">0</text>
+<line x1="56" x2="536" y1="225.33333333333334" y2="225.33333333333334" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="229.33333333333334" text-anchor="end">10</text>
+<line x1="56" x2="536" y1="154.66666666666669" y2="154.66666666666669" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="158.66666666666669" text-anchor="end">20</text>
+<line x1="56" x2="536" y1="84.0" y2="84.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="88.0" text-anchor="end">30</text>
+<text class="name" x="176.0" y="316" text-anchor="middle">v1</text>
+<text class="name" x="416.0" y="316" text-anchor="middle">v2</text>
+<rect x="56" y="60" width="10" height="10" rx="2" fill="var(--series-1)"/>
+<text class="legend" x="72" y="69">Hit a wall or snake</text>
+<rect x="206" y="60" width="10" height="10" rx="2" fill="var(--series-2)"/>
+<text class="legend" x="222" y="69">Starved</text>
+<path d="M164.0,296 V154.66666666666666 Q164.0,154.66666666666666 164.0,154.66666666666666 H188.0 Q188.0,154.66666666666666 188.0,154.66666666666666 V296 Z" fill="var(--series-1)"><title>v1: 20 deaths from collisions</title></path>
+<text class="inside" x="176.0" y="167.66666666666666" text-anchor="middle">20</text>
+<path d="M164.0,152.66666666666666 V109.19999999999999 Q164.0,105.19999999999999 168.0,105.19999999999999 H184.0 Q188.0,105.19999999999999 188.0,109.19999999999999 V152.66666666666666 Z" fill="var(--series-2)"><title>v1: 7 deaths from starving</title></path>
+<text class="inside" x="176.0" y="118.19999999999999" text-anchor="middle">7</text>
+<text class="value" x="176.0" y="97.19999999999999" text-anchor="middle">27</text>
+<path d="M404.0,296 V257.6 Q404.0,253.6 408.0,253.6 H424.0 Q428.0,253.6 428.0,257.6 V296 Z" fill="var(--series-1)"><title>v2: 6 deaths from collisions</title></path>
+<text class="value" x="416.0" y="245.6" text-anchor="middle">6</text>
+</svg>
