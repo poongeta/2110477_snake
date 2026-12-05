@@ -10,12 +10,16 @@
 # To get you started we've included code to prevent your Battlesnake from moving backwards.
 # For more info see docs.battlesnake.com
 
+import os
 import random
 import typing
-import os
+
+from search import choose_move
+from stub_state import StubState, stub_evaluate
 
 VERSION = os.environ.get("VERSION", "v0")
-COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600"}
+COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "starter": "#33cc33"}
+
 
 # info is called when you create your Battlesnake on play.battlesnake.com
 # and controls your Battlesnake's appearance
@@ -45,7 +49,7 @@ def end(game_state: typing.Dict):
 # move is called on every turn and returns your next move
 # Valid moves are "up", "down", "left", or "right"
 # See https://docs.battlesnake.com/api/example-move for available data
-def move(game_state: typing.Dict) -> typing.Dict:
+def random_move(game_state: typing.Dict) -> typing.Dict:
 
     is_move_safe = {"up": True, "down": True, "left": True, "right": True}
 
@@ -91,6 +95,15 @@ def move(game_state: typing.Dict) -> typing.Dict:
     # TODO: Step 4 - Move towards food instead of random, to regain health and survive longer
     # food = game_state['board']['food']
 
+    print(f"MOVE {game_state['turn']}: {next_move}")
+    return {"move": next_move}
+
+
+def move(game_state: typing.Dict) -> typing.Dict:
+    if VERSION == "starter":
+        return random_move(game_state)
+    state = StubState.from_json(game_state)
+    next_move = choose_move(state, stub_evaluate, VERSION)
     print(f"MOVE {game_state['turn']}: {next_move}")
     return {"move": next_move}
 
