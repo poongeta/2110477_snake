@@ -19,6 +19,7 @@ from game import from_json
 from search import choose_move
 
 VERSION = os.environ.get("VERSION", "v0")
+DEPTH = 2
 VERSIONS = {
     "v0": (alive_only, {}),
     "v1": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1}),
@@ -110,8 +111,8 @@ def move(game_state: typing.Dict) -> typing.Dict:
         return random_move(game_state)
     state = from_json(game_state)
     score, weights = VERSIONS[VERSION]
-    next_move = choose_move(state, score, weights)
-    print(f"MOVE {game_state['turn']}: {next_move}")
+    next_move = choose_move(state, score, weights, DEPTH)
+    print(f"MOVE {game_state['turn']}: {next_move} depth {DEPTH}")
     return {"move": next_move}
 
 
