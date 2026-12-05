@@ -8,7 +8,7 @@ DRAW = -5000
 
 
 def terminal_score(state):
-    others_alive = any(sid != state.me for sid in state.snakes)
+    others_alive = any(snake_id != state.me for snake_id in state.snakes)
     if is_dead(state, state.me):
         return LOSS if others_alive else DRAW
     if not others_alive and state.dead:
@@ -17,17 +17,17 @@ def terminal_score(state):
 
 
 def closest_opponent(state):
-    hx, hy = state.snakes[state.me].body[0]
-    others = [sid for sid in state.snakes if sid != state.me]
+    head_x, head_y = state.snakes[state.me].body[0]
+    others = [snake_id for snake_id in state.snakes if snake_id != state.me]
 
-    def distance(sid):
-        x, y = state.snakes[sid].body[0]
-        return abs(x - hx) + abs(y - hy)
+    def distance(snake_id):
+        x, y = state.snakes[snake_id].body[0]
+        return abs(x - head_x) + abs(y - head_y)
 
     return min(others, key=distance, default=None)
 
 
-def max_value(state, opp, depth, a, b, evaluate, weights):
+def max_value(state, opponent, depth, a, b, evaluate, weights):
     score = terminal_score(state)
     if score is not None:
         return score
@@ -35,22 +35,22 @@ def max_value(state, opp, depth, a, b, evaluate, weights):
         return evaluate(state, state.me, weights)
     v = -math.inf
     for my_move in legal_moves(state, state.me):
-        v = max(v, min_value(state, opp, my_move, depth, a, b, evaluate, weights))
+        v = max(v, min_value(state, opponent, my_move, depth, a, b, evaluate, weights))
         if v >= b:
             return v
         a = max(a, v)
     return v
 
 
-def min_value(state, opp, my_move, depth, a, b, evaluate, weights):
-    replies = legal_moves(state, opp) if opp in state.snakes else [None]
+def min_value(state, opponent, my_move, depth, a, b, evaluate, weights):
+    replies = legal_moves(state, opponent) if opponent in state.snakes else [None]
     v = math.inf
-    for opp_move in replies:
+    for opponent_move in replies:
         moves = {state.me: my_move}
-        if opp_move:
-            moves[opp] = opp_move
+        if opponent_move:
+            moves[opponent] = opponent_move
         child = simulate(state, moves)
-        v = min(v, max_value(child, opp, depth - 1, a, b, evaluate, weights))
+        v = min(v, max_value(child, opponent, depth - 1, a, b, evaluate, weights))
         if v <= a:
             return v
         b = min(b, v)
@@ -58,12 +58,12 @@ def min_value(state, opp, my_move, depth, a, b, evaluate, weights):
 
 
 def choose_move(state, evaluate, weights, depth=2):
-    opp = closest_opponent(state)
+    opponent = closest_opponent(state)
     moves = legal_moves(state, state.me)
     best_move = moves[0]
     best_value = -math.inf
     for my_move in moves:
-        v = min_value(state, opp, my_move, depth, -math.inf, math.inf, evaluate, weights)
+        v = min_value(state, opponent, my_move, depth, -math.inf, math.inf, evaluate, weights)
         if v > best_value:
             best_value = v
             best_move = my_move

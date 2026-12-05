@@ -14,11 +14,15 @@ import os
 import random
 import typing
 
-from evaluate import evaluate
+from evaluate import alive_only, evaluate
 from game import from_json
 from search import choose_move
 
 VERSION = os.environ.get("VERSION", "v0")
+VERSIONS = {
+    "v0": (alive_only, {}),
+    "v1": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1}),
+}
 COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "starter": "#33cc33"}
 
 
@@ -104,7 +108,8 @@ def move(game_state: typing.Dict) -> typing.Dict:
     if VERSION == "starter":
         return random_move(game_state)
     state = from_json(game_state)
-    next_move = choose_move(state, evaluate, {})
+    score, weights = VERSIONS[VERSION]
+    next_move = choose_move(state, score, weights)
     print(f"MOVE {game_state['turn']}: {next_move}")
     return {"move": next_move}
 

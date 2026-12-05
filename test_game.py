@@ -1,15 +1,18 @@
-from evaluate import evaluate
+from evaluate import alive_only, evaluate
 from game import from_json, is_dead, simulate
+from paths import flood_fill, turns_until_free
 from search import choose_move
 
+V1_WEIGHTS = {"space": 1.0, "length": 10.0, "health": 0.1}
 
-def board(me, opp=None, food=(), me_health=100, opp_health=100, size=11):
-    def snake(sid, body, health):
-        return {"id": sid, "health": health, "body": [{"x": x, "y": y} for x, y in body]}
+
+def board(me, opponent=None, food=(), me_health=100, opponent_health=100, size=11):
+    def snake(snake_id, body, health):
+        return {"id": snake_id, "health": health, "body": [{"x": x, "y": y} for x, y in body]}
 
     snakes = [snake("me", me, me_health)]
-    if opp:
-        snakes.append(snake("opp", opp, opp_health))
+    if opponent:
+        snakes.append(snake("opp", opponent, opponent_health))
     data = {
         "turn": 0,
         "board": {"width": size, "height": size, "food": [{"x": x, "y": y} for x, y in food], "snakes": snakes},
@@ -56,21 +59,21 @@ def test_wall_kills():
 
 
 def test_hitting_other_body_kills():
-    state = board([(5, 5), (4, 5), (3, 5)], opp=[(6, 4), (6, 5), (6, 6), (6, 7)])
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(6, 4), (6, 5), (6, 6), (6, 7)])
     after = simulate(state, {"me": "right", "opp": "down"})
     assert is_dead(after, "me")
     assert not is_dead(after, "opp")
 
 
 def test_head_to_head_longer_wins():
-    state = board([(5, 5), (4, 5), (3, 5)], opp=[(7, 5), (8, 5), (9, 5), (10, 5)])
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(7, 5), (8, 5), (9, 5), (10, 5)])
     after = simulate(state, {"me": "right", "opp": "left"})
     assert is_dead(after, "me")
     assert not is_dead(after, "opp")
 
 
 def test_head_to_head_equal_both_die():
-    state = board([(5, 5), (4, 5), (3, 5)], opp=[(7, 5), (8, 5), (9, 5)])
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(7, 5), (8, 5), (9, 5)])
     after = simulate(state, {"me": "right", "opp": "left"})
     assert is_dead(after, "me")
     assert is_dead(after, "opp")
@@ -78,7 +81,7 @@ def test_head_to_head_equal_both_die():
 
 
 def test_starved_snake_body_does_not_block():
-    state = board([(5, 5), (4, 5), (3, 5)], opp=[(6, 4), (6, 5), (6, 6), (6, 7)], opp_health=1)
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(6, 4), (6, 5), (6, 6), (6, 7)], opponent_health=1)
     after = simulate(state, {"me": "right", "opp": "down"})
     assert not is_dead(after, "me")
     assert is_dead(after, "opp")
@@ -98,8 +101,43 @@ def test_missing_move_keeps_going_straight():
 
 
 def test_search_avoids_losing_head_to_head():
-    state = board([(5, 5), (4, 5), (3, 5)], opp=[(7, 5), (8, 5), (9, 5), (10, 5)])
-    assert choose_move(state, evaluate, {}) != "right"
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(7, 5), (8, 5), (9, 5), (10, 5)])
+    assert choose_move(state, alive_only, {}) != "right"
+
+
+POCKET_WALL = [(1, 4), (1, 3), (1, 2), (1, 1), (1, 0), (2, 0), (3, 0), (4, 0), (4, 1), (4, 2), (4, 3)]
+
+
+def test_flood_fill_open_board_reaches_everything():
+    state = board([(5, 5), (4, 5), (3, 5)])
+    assert flood_fill(state, (5, 5)) == 120
+
+
+def test_flood_fill_trapped_pocket():
+    state = board([(0, 2), (0, 1), (0, 0)], opponent=POCKET_WALL, size=5)
+    assert flood_fill(state, (0, 2)) == 2
+
+
+def test_tail_frees_one_turn_later_after_eating():
+    assert turns_until_free(board([(1, 1), (1, 2), (2, 2), (2, 1)]))[(2, 1)] == 1
+    assert turns_until_free(board([(1, 1), (1, 2), (2, 2), (2, 1), (2, 1)]))[(2, 1)] == 2
+
+
+def test_more_space_scores_higher():
+    trapped = board([(0, 2), (0, 1), (0, 0)], opponent=POCKET_WALL, size=5)
+    open_board = board([(0, 2), (0, 1), (0, 0)], opponent=[(4, 4), (3, 4), (2, 4)], size=5)
+    assert evaluate(trapped, "me", V1_WEIGHTS) < evaluate(open_board, "me", V1_WEIGHTS)
+
+
+def test_longer_scores_higher():
+    shorter = board([(5, 5), (4, 5), (3, 5)], opponent=[(9, 9), (9, 8), (9, 7), (9, 6)])
+    longer = board([(5, 5), (4, 5), (3, 5), (2, 5), (1, 5)], opponent=[(9, 9), (9, 8), (9, 7), (9, 6)])
+    assert evaluate(shorter, "me", V1_WEIGHTS) < evaluate(longer, "me", V1_WEIGHTS)
+
+
+def test_v1_search_picks_a_legal_move():
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(7, 5), (8, 5), (9, 5), (10, 5)], food=[(5, 6)])
+    assert choose_move(state, evaluate, V1_WEIGHTS) in ("up", "down")
 
 
 if __name__ == "__main__":

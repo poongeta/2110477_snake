@@ -1,6 +1,6 @@
 from collections import namedtuple
 
-DIRS = {"up": (0, 1), "down": (0, -1), "left": (-1, 0), "right": (1, 0)}
+DIRECTIONS = {"up": (0, 1), "down": (0, -1), "left": (-1, 0), "right": (1, 0)}
 MAX_HEALTH = 100
 
 Snake = namedtuple("Snake", "body health")
@@ -10,10 +10,10 @@ GameState = namedtuple("GameState", "width height food snakes me turn dead", def
 def from_json(data):
     board = data["board"]
     snakes = {
-        s["id"]: Snake(tuple((p["x"], p["y"]) for p in s["body"]), s["health"])
-        for s in board["snakes"]
+        snake["id"]: Snake(tuple((point["x"], point["y"]) for point in snake["body"]), snake["health"])
+        for snake in board["snakes"]
     }
-    food = frozenset((p["x"], p["y"]) for p in board["food"])
+    food = frozenset((point["x"], point["y"]) for point in board["food"])
     return GameState(board["width"], board["height"], food, snakes, data["you"]["id"], data["turn"])
 
 
@@ -23,51 +23,56 @@ def in_bounds(state, x, y):
 
 def legal_moves(state, snake_id):
     body = state.snakes[snake_id].body
-    hx, hy = body[0]
+    head_x, head_y = body[0]
     moves = []
-    for name, (dx, dy) in DIRS.items():
-        spot = (hx + dx, hy + dy)
+    for name, (step_x, step_y) in DIRECTIONS.items():
+        spot = (head_x + step_x, head_y + step_y)
         if spot != body[1] and in_bounds(state, *spot):
             moves.append(name)
     return moves or ["up"]
 
 
 def default_move(body):
-    (hx, hy), (nx, ny) = body[0], body[1]
-    for name, (dx, dy) in DIRS.items():
-        if (hx - nx, hy - ny) == (dx, dy):
+    (head_x, head_y), (neck_x, neck_y) = body[0], body[1]
+    for name, step in DIRECTIONS.items():
+        if (head_x - neck_x, head_y - neck_y) == step:
             return name
     return "up"
 
 
 def simulate(state, moves):
     snakes = {}
-    for sid, snake in state.snakes.items():
-        dx, dy = DIRS[moves.get(sid) or default_move(snake.body)]
-        hx, hy = snake.body[0]
-        snakes[sid] = Snake(((hx + dx, hy + dy),) + snake.body[:-1], snake.health - 1)
+    for snake_id, snake in state.snakes.items():
+        step_x, step_y = DIRECTIONS[moves.get(snake_id) or default_move(snake.body)]
+        head_x, head_y = snake.body[0]
+        new_head = (head_x + step_x, head_y + step_y)
+        snakes[snake_id] = Snake((new_head,) + snake.body[:-1], snake.health - 1)
 
     food = set(state.food)
-    for sid, snake in snakes.items():
+    for snake_id, snake in snakes.items():
         head = snake.body[0]
         if head in state.food:
-            snakes[sid] = Snake(snake.body + (snake.body[-1],), MAX_HEALTH)
+            snakes[snake_id] = Snake(snake.body + (snake.body[-1],), MAX_HEALTH)
             food.discard(head)
 
-    dead = {sid for sid, s in snakes.items() if s.health <= 0 or not in_bounds(state, *s.body[0])}
-    alive = [sid for sid in snakes if sid not in dead]
+    dead = {
+        snake_id
+        for snake_id, snake in snakes.items()
+        if snake.health <= 0 or not in_bounds(state, *snake.body[0])
+    }
+    alive = [snake_id for snake_id in snakes if snake_id not in dead]
     hit = set()
-    for sid in alive:
-        head = snakes[sid].body[0]
-        for other in alive:
-            body = snakes[other].body
-            if head in body[1:]:
-                hit.add(sid)
-            elif other != sid and head == body[0] and len(snakes[sid].body) <= len(body):
-                hit.add(sid)
+    for snake_id in alive:
+        head = snakes[snake_id].body[0]
+        for other_id in alive:
+            other_body = snakes[other_id].body
+            if head in other_body[1:]:
+                hit.add(snake_id)
+            elif other_id != snake_id and head == other_body[0] and len(snakes[snake_id].body) <= len(other_body):
+                hit.add(snake_id)
     dead |= hit
 
-    alive_snakes = {sid: s for sid, s in snakes.items() if sid not in dead}
+    alive_snakes = {snake_id: snake for snake_id, snake in snakes.items() if snake_id not in dead}
     return GameState(
         state.width, state.height, frozenset(food), alive_snakes, state.me, state.turn + 1, state.dead | dead
     )
