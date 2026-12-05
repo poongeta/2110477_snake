@@ -12,7 +12,10 @@
 
 import random
 import typing
+import os
 
+VERSION = os.environ.get("VERSION", "v0")
+COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600"}
 
 # info is called when you create your Battlesnake on play.battlesnake.com
 # and controls your Battlesnake's appearance
@@ -22,8 +25,8 @@ def info() -> typing.Dict:
 
     return {
         "apiversion": "1",
-        "author": "",  # TODO: Your Battlesnake Username
-        "color": "#888888",  # TODO: Choose color
+        "author": VERSION,
+        "color": COLORS.get(VERSION, "#888888"),
         "head": "default",  # TODO: Choose head
         "tail": "default",  # TODO: Choose tail
     }
