@@ -1,9 +1,10 @@
 from evaluate import alive_only, evaluate
 from game import from_json, is_dead, simulate
-from paths import flood_fill, turns_until_free
+from paths import a_star, flood_fill, turns_until_free
 from search import choose_move
 
 V1_WEIGHTS = {"space": 1.0, "length": 10.0, "health": 0.1}
+V2_WEIGHTS = {**V1_WEIGHTS, "food": 5.0}
 
 
 def board(me, opponent=None, food=(), me_health=100, opponent_health=100, size=11):
@@ -138,6 +139,44 @@ def test_longer_scores_higher():
 def test_v1_search_picks_a_legal_move():
     state = board([(5, 5), (4, 5), (3, 5)], opponent=[(7, 5), (8, 5), (9, 5), (10, 5)], food=[(5, 6)])
     assert choose_move(state, evaluate, V1_WEIGHTS) in ("up", "down")
+
+
+LONG_WALL = [(5, y) for y in range(8, -1, -1)] + [(x, 0) for x in range(6, 11)] + [(10, y) for y in range(1, 7)]
+SHORT_WALL = [(5, y) for y in range(8, -1, -1)]
+
+
+def test_a_star_goes_around_a_wall():
+    state = board([(3, 4), (2, 4), (1, 4)], opponent=LONG_WALL, food=[(7, 4)])
+    assert a_star(state, (3, 4), state.food) == 14
+
+
+def test_a_star_passes_where_the_tail_frees_in_time():
+    state = board([(3, 4), (2, 4), (1, 4)], opponent=SHORT_WALL, food=[(7, 4)])
+    assert a_star(state, (3, 4), state.food) == 8
+
+
+def test_a_star_unreachable_or_no_food():
+    trapped = board([(0, 2), (0, 1), (0, 0)], opponent=POCKET_WALL, food=[(3, 3)], size=5)
+    assert a_star(trapped, (0, 2), trapped.food) is None
+    empty = board([(5, 5), (4, 5), (3, 5)])
+    assert a_star(empty, (5, 5), empty.food) is None
+
+
+def test_hungry_snake_prefers_closer_food():
+    near = board([(5, 5), (4, 5), (3, 5)], food=[(7, 5)], me_health=20)
+    far = board([(5, 5), (4, 5), (3, 5)], food=[(10, 10)], me_health=20)
+    assert evaluate(near, "me", V2_WEIGHTS) > evaluate(far, "me", V2_WEIGHTS)
+
+
+def test_full_snake_ignores_food_distance():
+    near = board([(5, 5), (4, 5), (3, 5)], food=[(7, 5)])
+    far = board([(5, 5), (4, 5), (3, 5)], food=[(10, 10)])
+    assert evaluate(near, "me", V2_WEIGHTS) == evaluate(far, "me", V2_WEIGHTS)
+
+
+def test_v2_search_eats_when_starving():
+    state = board([(5, 5), (4, 5), (3, 5)], food=[(5, 6)], me_health=5)
+    assert choose_move(state, evaluate, V2_WEIGHTS) == "up"
 
 
 if __name__ == "__main__":

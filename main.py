@@ -22,6 +22,7 @@ VERSION = os.environ.get("VERSION", "v0")
 VERSIONS = {
     "v0": (alive_only, {}),
     "v1": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1}),
+    "v2": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1, "food": 5.0}),
 }
 COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "starter": "#33cc33"}
 
