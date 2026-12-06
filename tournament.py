@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -13,6 +14,14 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 FIRST_PORT = 8100
+CAUSES = {
+    "wall-collision": "wall",
+    "snake-self-collision": "self",
+    "snake-collision": "body",
+    "head-collision": "head",
+    "out-of-health": "starved",
+}
+ELIMINATED = re.compile(r"^(\S+) \S+: Health: -?\d+, Eliminated: ([\w-]+), Turn: \d+")
 
 
 def start_bot(version, port, log_path):
@@ -32,15 +41,22 @@ def start_bot(version, port, log_path):
 def play_game(cli, players, seed, log_path):
     if seed % 2 == 0:
         players = players[::-1]
-    command = [cli, "play", "-r", str(seed), "-o", str(log_path)]
+    command = [cli, "play", "-r", str(seed), "-o", str(log_path), "-v"]
     for name, port in players:
         command += ["-n", name, "-u", f"http://127.0.0.1:{port}"]
-    result = subprocess.run(command, capture_output=True, text=True)
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode != 0:
         raise RuntimeError(f"game {seed} failed:\n{result.stderr[-2000:]}")
+    causes = {}
+    for line in result.stdout.splitlines():
+        match = ELIMINATED.match(line)
+        if match:
+            name, cause = match.groups()
+            causes[name] = CAUSES.get(cause, cause)
+    return causes
 
 
-def read_game(log_path, names):
+def read_game(log_path, names, causes):
     lines = [json.loads(line) for line in log_path.read_text().splitlines() if line.strip()]
     states = [line for line in lines if "board" in line]
     result = lines[-1]
@@ -52,10 +68,12 @@ def read_game(log_path, names):
         alive = name == winner
         if alive:
             death = None
+        elif name in causes:
+            death = causes[name]
         elif last["health"] <= 1:
             death = "starved"
         else:
-            death = "collision"
+            death = "unknown"
         times = [int(snake["latency"]) for _, snake in seen if snake["latency"]]
         game[name] = {"turns": states[-1]["turn"] if alive else last_turn, "death": death, "times": times}
     return game
@@ -83,7 +101,11 @@ def summarize(games, me, rival, depths):
         "avg_turns": round(statistics.mean(side["turns"] for side in mine), 1),
         "rival_avg_turns": round(statistics.mean(game[rival]["turns"] for game in games), 1),
         "starved": sum(side["death"] == "starved" for side in mine),
-        "collided": sum(side["death"] == "collision" for side in mine),
+        "collided": sum(side["death"] not in (None, "starved") for side in mine),
+        "wall": sum(side["death"] == "wall" for side in mine),
+        "self": sum(side["death"] == "self" for side in mine),
+        "body": sum(side["death"] == "body" for side in mine),
+        "head": sum(side["death"] == "head" for side in mine),
         "median_ms": statistics.median(times) if times else "",
         "max_ms": max(times) if times else "",
         "avg_depth": round(statistics.mean(depths), 2) if depths else "",
@@ -92,12 +114,18 @@ def summarize(games, me, rival, depths):
 
 def save_row(row):
     summary = RESULTS / "summary.csv"
-    is_new = not summary.exists()
-    with summary.open("a", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=list(row))
-        if is_new:
-            writer.writeheader()
-        writer.writerow(row)
+    rows = []
+    fields = list(row)
+    if summary.exists():
+        with summary.open(newline="") as file:
+            reader = csv.DictReader(file)
+            rows = list(reader)
+            fields = list(reader.fieldnames) + [field for field in row if field not in reader.fieldnames]
+    rows.append(row)
+    with summary.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
@@ -118,8 +146,8 @@ def main():
     try:
         for seed in range(1, args.games + 1):
             log_path = folder / f"{seed}.jsonl"
-            play_game(args.cli, players, seed, log_path)
-            game = read_game(log_path, [args.version, args.rival])
+            causes = play_game(args.cli, players, seed, log_path)
+            game = read_game(log_path, [args.version, args.rival], causes)
             games.append(game)
             wins = sum(g["winner"] == args.version for g in games)
             print(f"game {seed}/{args.games}: winner {game['winner'] or 'draw'} ({wins} wins so far)")
