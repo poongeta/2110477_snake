@@ -116,7 +116,7 @@ def move(game_state: typing.Dict) -> typing.Dict:
     score, weights = VERSIONS[VERSION]
     if VERSION in TIMED:
         timeout_ms = game_state.get("game", {}).get("timeout", 500)
-        budget = max(timeout_ms - SAFETY_MS, 50) / 1000
+        budget = min(timeout_ms - SAFETY_MS, 100) / 1000
         next_move, depth = choose_move_timed(state, score, weights, budget)
     else:
         next_move = choose_move(state, score, weights, DEPTH)
