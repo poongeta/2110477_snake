@@ -23,17 +23,20 @@ svg { --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --a
 <text class="tick" x="48" y="158.66666666666669" text-anchor="end">20</text>
 <line x1="56" x2="536" y1="84.0" y2="84.0" stroke="var(--grid)" stroke-width="1"/>
 <text class="tick" x="48" y="88.0" text-anchor="end">30</text>
-<text class="name" x="176.0" y="316" text-anchor="middle">v1</text>
-<text class="name" x="416.0" y="316" text-anchor="middle">v2</text>
+<text class="name" x="136.0" y="316" text-anchor="middle">v1</text>
+<text class="name" x="296.0" y="316" text-anchor="middle">v2</text>
+<text class="name" x="456.0" y="316" text-anchor="middle">v3</text>
 <rect x="56" y="60" width="10" height="10" rx="2" fill="var(--series-1)"/>
 <text class="legend" x="72" y="69">Hit a wall or snake</text>
 <rect x="206" y="60" width="10" height="10" rx="2" fill="var(--series-2)"/>
 <text class="legend" x="222" y="69">Starved</text>
-<path d="M164.0,296 V154.66666666666666 Q164.0,154.66666666666666 164.0,154.66666666666666 H188.0 Q188.0,154.66666666666666 188.0,154.66666666666666 V296 Z" fill="var(--series-1)"><title>v1: 20 deaths from collisions</title></path>
-<text class="inside" x="176.0" y="167.66666666666666" text-anchor="middle">20</text>
-<path d="M164.0,152.66666666666666 V109.19999999999999 Q164.0,105.19999999999999 168.0,105.19999999999999 H184.0 Q188.0,105.19999999999999 188.0,109.19999999999999 V152.66666666666666 Z" fill="var(--series-2)"><title>v1: 7 deaths from starving</title></path>
-<text class="inside" x="176.0" y="118.19999999999999" text-anchor="middle">7</text>
-<text class="value" x="176.0" y="97.19999999999999" text-anchor="middle">27</text>
-<path d="M404.0,296 V257.6 Q404.0,253.6 408.0,253.6 H424.0 Q428.0,253.6 428.0,257.6 V296 Z" fill="var(--series-1)"><title>v2: 6 deaths from collisions</title></path>
-<text class="value" x="416.0" y="245.6" text-anchor="middle">6</text>
+<path d="M124.0,296 V133.46666666666667 Q124.0,133.46666666666667 124.0,133.46666666666667 H148.0 Q148.0,133.46666666666667 148.0,133.46666666666667 V296 Z" fill="var(--series-1)"><title>v1: 23 deaths from collisions</title></path>
+<text class="inside" x="136.0" y="146.46666666666667" text-anchor="middle">23</text>
+<path d="M124.0,131.46666666666667 V88.0 Q124.0,84.0 128.0,84.0 H144.0 Q148.0,84.0 148.0,88.0 V131.46666666666667 Z" fill="var(--series-2)"><title>v1: 7 deaths from starving</title></path>
+<text class="inside" x="136.0" y="97.0" text-anchor="middle">7</text>
+<text class="value" x="136.0" y="76.0" text-anchor="middle">30</text>
+<path d="M284.0,296 V229.33333333333331 Q284.0,225.33333333333331 288.0,225.33333333333331 H304.0 Q308.0,225.33333333333331 308.0,229.33333333333331 V296 Z" fill="var(--series-1)"><title>v2: 10 deaths from collisions</title></path>
+<text class="value" x="296.0" y="217.33333333333331" text-anchor="middle">10</text>
+<path d="M444.0,296 V271.73333333333335 Q444.0,267.73333333333335 448.0,267.73333333333335 H464.0 Q468.0,267.73333333333335 468.0,271.73333333333335 V296 Z" fill="var(--series-1)"><title>v3: 4 deaths from collisions</title></path>
+<text class="value" x="456.0" y="259.73333333333335" text-anchor="middle">4</text>
 </svg>
