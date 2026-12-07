@@ -16,16 +16,19 @@ import typing
 
 from evaluate import alive_only, evaluate
 from game import from_json
-from search import choose_move
+from search import choose_move, choose_move_timed
 
 VERSION = os.environ.get("VERSION", "v0")
 DEPTH = 2
+SAFETY_MS = 100
 VERSIONS = {
     "v0": (alive_only, {}),
     "v1": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1}),
     "v2": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1, "food": 5.0}),
+    "v3": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1, "food": 5.0}),
 }
-COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "starter": "#33cc33"}
+TIMED = {"v3"}
+COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "v3": "#9933cc", "starter": "#33cc33"}
 
 
 # info is called when you create your Battlesnake on play.battlesnake.com
@@ -111,8 +114,14 @@ def move(game_state: typing.Dict) -> typing.Dict:
         return random_move(game_state)
     state = from_json(game_state)
     score, weights = VERSIONS[VERSION]
-    next_move = choose_move(state, score, weights, DEPTH)
-    print(f"MOVE {game_state['turn']}: {next_move} depth {DEPTH}")
+    if VERSION in TIMED:
+        timeout_ms = game_state.get("game", {}).get("timeout", 500)
+        budget = min(timeout_ms - SAFETY_MS, 100) / 1000
+        next_move, depth = choose_move_timed(state, score, weights, budget)
+    else:
+        next_move = choose_move(state, score, weights, DEPTH)
+        depth = DEPTH
+    print(f"MOVE {game_state['turn']}: {next_move} depth {depth}")
     return {"move": next_move}
 
 

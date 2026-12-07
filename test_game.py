@@ -1,7 +1,10 @@
+import math
+import time
+
 from evaluate import alive_only, evaluate
 from game import from_json, is_dead, simulate
 from paths import a_star, flood_fill, turns_until_free
-from search import choose_move
+from search import Limits, WIN, choose_move, choose_move_timed, closest_opponent, min_value, search_root, terminal_score
 
 V1_WEIGHTS = {"space": 1.0, "length": 10.0, "health": 0.1}
 V2_WEIGHTS = {**V1_WEIGHTS, "food": 5.0}
@@ -177,6 +180,49 @@ def test_full_snake_ignores_food_distance():
 def test_v2_search_eats_when_starving():
     state = board([(5, 5), (4, 5), (3, 5)], food=[(5, 6)], me_health=5)
     assert choose_move(state, evaluate, V2_WEIGHTS) == "up"
+
+
+def test_root_alpha_gives_the_same_value_as_plain_search():
+    state = board(
+        [(5, 5), (4, 5), (3, 5), (2, 5)], opponent=[(7, 6), (8, 6), (9, 6), (9, 7)], food=[(5, 7), (1, 1)], me_health=40
+    )
+    opponent = closest_opponent(state)
+    moves = ["up", "down", "right"]
+    limits = Limits(time.perf_counter() + 60, state.turn, len(state.snakes["me"].body))
+    for depth in (1, 2, 3):
+        plain = max(
+            min_value(state, opponent, move, depth, -math.inf, math.inf, evaluate, V2_WEIGHTS, limits) for move in moves
+        )
+        _, value = search_root(state, opponent, moves, depth, evaluate, V2_WEIGHTS, limits)
+        assert value == plain
+
+
+def test_later_death_and_quicker_win_score_higher():
+    state = board([(0, 5), (1, 5), (2, 5)], opponent=[(5, 5), (6, 5), (7, 5)])
+    dead_now = simulate(state, {"me": "left", "opp": "up"})
+    dead_later = dead_now._replace(turn=dead_now.turn + 2)
+    assert terminal_score(dead_now, state.turn) < terminal_score(dead_later, state.turn)
+    won_now = dead_now._replace(snakes={"me": state.snakes["me"]}, dead=frozenset({"opp"}))
+    won_later = won_now._replace(turn=won_now.turn + 2)
+    assert terminal_score(won_now, state.turn) > terminal_score(won_later, state.turn) > WIN - 10
+    assert terminal_score(dead_now) == terminal_score(dead_later)
+
+
+def test_timed_search_stays_inside_the_budget():
+    state = board(
+        [(5, 5), (4, 5), (3, 5), (3, 4), (3, 3)], opponent=[(7, 7), (8, 7), (8, 8), (8, 9)], food=[(1, 1), (9, 2)]
+    )
+    start = time.perf_counter()
+    move, depth = choose_move_timed(state, evaluate, V2_WEIGHTS, budget=0.1)
+    assert time.perf_counter() - start < 0.2
+    assert move in ("up", "down", "right")
+    assert depth >= 2
+
+
+def test_timed_search_goes_deeper_than_v2():
+    state = board([(5, 5), (4, 5), (3, 5)], opponent=[(8, 8), (8, 7), (8, 6)], food=[(1, 9)])
+    _, depth = choose_move_timed(state, evaluate, V2_WEIGHTS, budget=0.3)
+    assert depth > 2
 
 
 if __name__ == "__main__":
