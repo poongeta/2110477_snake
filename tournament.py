@@ -14,6 +14,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 FIRST_PORT = 8100
+RETRIES = 5
+RETRY_WAIT = 60
 CAUSES = {
     "wall-collision": "wall",
     "snake-self-collision": "self",
@@ -74,6 +76,18 @@ def play_game(cli, players, seed, log_path):
             name, cause = match.groups()
             causes[name] = CAUSES.get(cause, cause)
     return causes
+
+
+def play_with_retries(cli, players, seed, log_path):
+    for attempt in range(1, RETRIES + 1):
+        try:
+            return play_game(cli, players, seed, log_path)
+        except RuntimeError as error:
+            if attempt == RETRIES:
+                raise
+            reason = str(error).strip().splitlines()[-1]
+            print(f"game {seed} failed (attempt {attempt}/{RETRIES}), retrying in {RETRY_WAIT}s: {reason}")
+            time.sleep(RETRY_WAIT)
 
 
 def read_game(log_path, names, causes):
@@ -186,7 +200,7 @@ def main():
             bots.append(start_bot(name, port, folder / f"{name}.log"))
         for seed in range(1, args.games + 1):
             log_path = folder / f"{seed}.jsonl"
-            causes = play_game(args.cli, players, seed, log_path)
+            causes = play_with_retries(args.cli, players, seed, log_path)
             game = read_game(log_path, [args.version, args.rival], causes)
             games.append(game)
             wins = sum(g["winner"] == args.version for g in games)
