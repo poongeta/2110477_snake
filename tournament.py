@@ -133,6 +133,23 @@ def summarize(games, me, rival, depths):
 
 
 def save_row(row):
+    lock = RESULTS / "summary.lock"
+    for _ in range(600):
+        try:
+            handle = os.open(lock, os.O_CREAT | os.O_EXCL)
+            break
+        except FileExistsError:
+            time.sleep(0.1)
+    else:
+        raise RuntimeError(f"{lock} is still locked; delete it if no tournament is saving results")
+    try:
+        write_row(row)
+    finally:
+        os.close(handle)
+        lock.unlink()
+
+
+def write_row(row):
     summary = RESULTS / "summary.csv"
     rows = []
     fields = list(row)
@@ -154,13 +171,14 @@ def main():
     parser.add_argument("rival", help="version to play against, e.g. v0")
     parser.add_argument("--games", type=int, default=100, help="number of games (default %(default)s)")
     parser.add_argument("--cli", default="battlesnake", help="path to the Battlesnake rules CLI (default %(default)s)")
+    parser.add_argument("--port", type=int, default=FIRST_PORT, help="port for the tested bot; the rival uses the next one (default %(default)s)")
     args = parser.parse_args()
     if args.version == args.rival:
         parser.error("version and rival must be different")
 
     folder = RESULTS / f"{args.version}_vs_{args.rival}"
     folder.mkdir(parents=True, exist_ok=True)
-    players = [(args.version, FIRST_PORT), (args.rival, FIRST_PORT + 1)]
+    players = [(args.version, args.port), (args.rival, args.port + 1)]
     bots = []
     games = []
     try:
