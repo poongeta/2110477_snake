@@ -24,17 +24,37 @@ CAUSES = {
 ELIMINATED = re.compile(r"^(\S+) \S+: Health: -?\d+, Eliminated: ([\w-]+), Turn: \d+")
 
 
+def port_owner(port):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}", timeout=1) as response:
+            return json.load(response).get("author")
+    except OSError:
+        return None
+
+
+def stop_bot(bot):
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(bot.pid)], capture_output=True)
+    else:
+        bot.terminate()
+
+
 def start_bot(version, port, log_path):
+    owner = port_owner(port)
+    if owner is not None:
+        raise RuntimeError(f"port {port} is already used by a snake server ({owner}); stop it before running a tournament")
     env = {**os.environ, "VERSION": version, "PORT": str(port), "PYTHONUNBUFFERED": "1"}
     with log_path.open("w") as log:
         bot = subprocess.Popen([sys.executable, "main.py"], cwd=HERE, env=env, stdout=log, stderr=subprocess.STDOUT)
     for _ in range(60):
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}", timeout=1):
-                return bot
-        except OSError:
-            time.sleep(0.25)
-    bot.terminate()
+        owner = port_owner(port)
+        if owner == version:
+            return bot
+        if owner is not None:
+            stop_bot(bot)
+            raise RuntimeError(f"port {port} answered as {owner}, expected {version}")
+        time.sleep(0.25)
+    stop_bot(bot)
     raise RuntimeError(f"bot {version} did not start on port {port}")
 
 
@@ -141,9 +161,11 @@ def main():
     folder = RESULTS / f"{args.version}_vs_{args.rival}"
     folder.mkdir(parents=True, exist_ok=True)
     players = [(args.version, FIRST_PORT), (args.rival, FIRST_PORT + 1)]
-    bots = [start_bot(name, port, folder / f"{name}.log") for name, port in players]
+    bots = []
     games = []
     try:
+        for name, port in players:
+            bots.append(start_bot(name, port, folder / f"{name}.log"))
         for seed in range(1, args.games + 1):
             log_path = folder / f"{seed}.jsonl"
             causes = play_game(args.cli, players, seed, log_path)
@@ -153,9 +175,12 @@ def main():
             print(f"game {seed}/{args.games}: winner {game['winner'] or 'draw'} ({wins} wins so far)")
     finally:
         for bot in bots:
-            bot.terminate()
+            stop_bot(bot)
 
-    row = summarize(games, args.version, args.rival, read_depths(folder / f"{args.version}.log"))
+    depths = read_depths(folder / f"{args.version}.log")
+    if "MOVE " not in (folder / f"{args.version}.log").read_text():
+        raise RuntimeError(f"{args.version} logged no moves; another server may have answered its games")
+    row = summarize(games, args.version, args.rival, depths)
     save_row(row)
     for key, value in row.items():
         print(f"{key}: {value}")
