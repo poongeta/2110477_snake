@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" role="img" aria-label="Win rate against v2">
+<style>
+svg { --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+      --series-1: #257de0; --series-2: #f47230; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+        --series-1: #338ced; --series-2: #e76624; }
+}
+.title { font-size: 16px; font-weight: 600; fill: var(--ink); }
+.subtitle, .tick, .legend { font-size: 12px; fill: var(--ink-2); }
+.value { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.inside { font-size: 11px; font-weight: 600; fill: #ffffff; }
+.name { font-size: 13px; fill: var(--ink); }
+</style>
+<rect width="560" height="340" fill="var(--surface)"/>
+<text class="title" x="56" y="28">Win rate against v2</text>
+<text class="subtitle" x="56" y="48">100 games per version, sides swapped each game; 50% would mean no better than v2</text>
+<line x1="56" x2="536" y1="296.0" y2="296.0" stroke="var(--axis)" stroke-width="1"/>
+<text class="tick" x="48" y="300.0" text-anchor="end">0%</text>
+<line x1="56" x2="536" y1="243.0" y2="243.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="247.0" text-anchor="end">25%</text>
+<line x1="56" x2="536" y1="190.0" y2="190.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="194.0" text-anchor="end">50%</text>
+<line x1="56" x2="536" y1="137.0" y2="137.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="141.0" text-anchor="end">75%</text>
+<line x1="56" x2="536" y1="84.0" y2="84.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="88.0" text-anchor="end">100%</text>
+<text class="name" x="136.0" y="316" text-anchor="middle">ga</text>
+<text class="name" x="296.0" y="316" text-anchor="middle">v3</text>
+<text class="name" x="456.0" y="316" text-anchor="middle">v4</text>
+<path d="M124.0,296 V189.76 Q124.0,185.76 128.0,185.76 H144.0 Q148.0,185.76 148.0,189.76 V296 Z" fill="var(--series-1)"><title>ga: 52 wins, 48 losses, 0 draws in 100 games</title></path>
+<text class="value" x="136.0" y="177.76" text-anchor="middle">52%</text>
+<path d="M284.0,296 V162.2 Q284.0,158.2 288.0,158.2 H304.0 Q308.0,158.2 308.0,162.2 V296 Z" fill="var(--series-1)"><title>v3: 65 wins, 34 losses, 1 draws in 100 games</title></path>
+<text class="value" x="296.0" y="150.2" text-anchor="middle">65%</text>
+<path d="M444.0,296 V136.76 Q444.0,132.76 448.0,132.76 H464.0 Q468.0,132.76 468.0,136.76 V296 Z" fill="var(--series-1)"><title>v4: 77 wins, 23 losses, 0 draws in 100 games</title></path>
+<text class="value" x="456.0" y="124.75999999999999" text-anchor="middle">77%</text>
+</svg>

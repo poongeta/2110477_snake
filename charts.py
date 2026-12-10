@@ -71,7 +71,7 @@ def slots(count):
     return [LEFT + step * index + (step - BAR) / 2 for index in range(count)]
 
 
-def win_rate_chart(rows):
+def win_rate_chart(rows, rival="v0"):
     plot_height = HEIGHT - TOP - BOTTOM
     bottom = TOP + plot_height
     xs = slots(len(rows))
@@ -84,8 +84,8 @@ def win_rate_chart(rows):
         body.append(f'<text class="value" x="{x + BAR / 2}" y="{top - 8}" text-anchor="middle">{rate:.0f}%</text>')
     games = rows[0]["games"]
     return frame(
-        "Win rate against v0",
-        f"{games} games per version, sides swapped each game; 50% would mean no better than v0",
+        f"Win rate against {rival}",
+        f"{games} games per version, sides swapped each game; 50% would mean no better than {rival}",
         100,
         [0, 25, 50, 75, 100],
         lambda tick: f"{tick}%",
@@ -183,6 +183,10 @@ def main():
     (RESULTS / "win_rate.svg").write_text(win_rate_chart(rows), encoding="utf-8")
     (RESULTS / "deaths.svg").write_text(deaths_chart(rows), encoding="utf-8")
     print("wrote", RESULTS / "win_rate.svg", "and", RESULTS / "deaths.svg")
+    rows_v2 = latest_rows("v2")
+    if rows_v2:
+        (RESULTS / "win_rate_vs_v2.svg").write_text(win_rate_chart(rows_v2, "v2"), encoding="utf-8")
+        print("wrote", RESULTS / "win_rate_vs_v2.svg")
     if (RESULTS / "ga_log.csv").exists():
         (RESULTS / "ga_fitness.svg").write_text(fitness_chart(ga_rows()), encoding="utf-8")
         print("wrote", RESULTS / "ga_fitness.svg")
