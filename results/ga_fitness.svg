@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" role="img" aria-label="GA fitness: win rate against v2 by generation">
+<style>
+svg { --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+      --series-1: #257de0; --series-2: #f47230; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+        --series-1: #338ced; --series-2: #e76624; }
+}
+.title { font-size: 16px; font-weight: 600; fill: var(--ink); }
+.subtitle, .tick, .legend { font-size: 12px; fill: var(--ink-2); }
+.value { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.inside { font-size: 11px; font-weight: 600; fill: #ffffff; }
+.name { font-size: 13px; fill: var(--ink); }
+</style>
+<rect width="560" height="340" fill="var(--surface)"/>
+<text class="title" x="56" y="28">GA fitness: win rate against v2 by generation</text>
+<text class="subtitle" x="56" y="48">Best weights found so far, scored on the same games every time</text>
+<line x1="56" x2="536" y1="296.0" y2="296.0" stroke="var(--axis)" stroke-width="1"/>
+<text class="tick" x="48" y="300.0" text-anchor="end">0%</text>
+<line x1="56" x2="536" y1="243.0" y2="243.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="247.0" text-anchor="end">25%</text>
+<line x1="56" x2="536" y1="190.0" y2="190.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="194.0" text-anchor="end">50%</text>
+<line x1="56" x2="536" y1="137.0" y2="137.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="141.0" text-anchor="end">75%</text>
+<line x1="56" x2="536" y1="84.0" y2="84.0" stroke="var(--grid)" stroke-width="1"/>
+<text class="tick" x="48" y="88.0" text-anchor="end">100%</text>
+<text class="name" x="72.0" y="316" text-anchor="middle">0</text>
+<text class="name" x="104.0" y="316" text-anchor="middle">1</text>
+<text class="name" x="136.0" y="316" text-anchor="middle">2</text>
+<text class="name" x="168.0" y="316" text-anchor="middle">3</text>
+<text class="name" x="200.0" y="316" text-anchor="middle">4</text>
+<text class="name" x="232.0" y="316" text-anchor="middle">5</text>
+<text class="name" x="264.0" y="316" text-anchor="middle">6</text>
+<text class="name" x="296.0" y="316" text-anchor="middle">7</text>
+<text class="name" x="328.0" y="316" text-anchor="middle">8</text>
+<text class="name" x="360.0" y="316" text-anchor="middle">9</text>
+<text class="name" x="392.0" y="316" text-anchor="middle">10</text>
+<text class="name" x="424.0" y="316" text-anchor="middle">11</text>
+<text class="name" x="456.0" y="316" text-anchor="middle">12</text>
+<text class="name" x="488.0" y="316" text-anchor="middle">13</text>
+<text class="name" x="520.0" y="316" text-anchor="middle">14</text>
+<line x1="56" x2="536" y1="190.0" y2="190.0" stroke="var(--series-2)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="56" y="60" width="10" height="10" rx="2" fill="var(--series-1)"/>
+<text class="legend" x="72" y="69">Best weights so far</text>
+<rect x="206" y="64" width="10" height="2" fill="var(--series-2)"/>
+<text class="legend" x="222" y="69">v2 level (50%)</text>
+<polyline points="72.0,158.2 104.0,158.2 136.0,158.2 168.0,158.2 200.0,158.2 232.0,158.2 264.0,158.2 296.0,158.2 328.0,158.2 360.0,158.2 392.0,158.2 424.0,158.2 456.0,158.2 488.0,158.2 520.0,158.2" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="72.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 0: 65% against v2 (space 0.269, length 16.949, health 0.153, food 3.309)</title></circle>
+<circle cx="104.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 1: 65% against v2 (space 0.269, length 16.949, health 0.153, food 3.309)</title></circle>
+<circle cx="136.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 2: 65% against v2 (space 0.269, length 16.949, health 0.153, food 3.309)</title></circle>
+<circle cx="168.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 3: 65% against v2 (space 0.269, length 16.949, health 0.153, food 3.309)</title></circle>
+<circle cx="200.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 4: 65% against v2 (space 0.269, length 16.949, health 0.153, food 3.309)</title></circle>
+<circle cx="232.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 5: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="264.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 6: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="296.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 7: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="328.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 8: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="360.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 9: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="392.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 10: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="424.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 11: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="456.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 12: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="488.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 13: 65% against v2 (space 0.269, length 16.949, health 0.153, food 2.405)</title></circle>
+<circle cx="520.0" cy="158.2" r="3.5" fill="var(--series-1)"><title>generation 14: 65% against v2 (space 0.238, length 16.949, health 0.153, food 2.405)</title></circle>
+<text class="value" x="520.0" y="148.2" text-anchor="middle">65%</text>
+</svg>

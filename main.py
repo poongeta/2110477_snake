@@ -10,6 +10,7 @@
 # To get you started we've included code to prevent your Battlesnake from moving backwards.
 # For more info see docs.battlesnake.com
 
+import json
 import os
 import random
 import typing
@@ -26,9 +27,12 @@ VERSIONS = {
     "v1": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1}),
     "v2": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1, "food": 5.0}),
     "v3": (evaluate, {"space": 1.0, "length": 10.0, "health": 0.1, "food": 5.0}),
+    "v4": (evaluate, {"space": 0.238, "length": 16.949, "health": 0.153, "food": 2.405}),
 }
-TIMED = {"v3"}
-COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "v3": "#9933cc", "starter": "#33cc33"}
+if "WEIGHTS" in os.environ:
+    VERSIONS["ga"] = (evaluate, json.loads(os.environ["WEIGHTS"]))
+TIMED = {"v3", "v4"}
+COLORS = {"v0": "#888888", "v1": "#3399ff", "v2": "#ff6600", "v3": "#9933cc", "v4": "#cc0066", "ga": "#00999f", "starter": "#33cc33"}
 
 
 # info is called when you create your Battlesnake on play.battlesnake.com

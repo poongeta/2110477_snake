@@ -1,7 +1,9 @@
 import math
+import random
 import time
 
 from evaluate import alive_only, evaluate
+from ga import cross_over, mutation, selection
 from game import from_json, is_dead, simulate
 from paths import a_star, flood_fill, turns_until_free
 from search import Limits, WIN, choose_move, choose_move_timed, closest_opponent, min_value, search_root, terminal_score
@@ -230,3 +232,33 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             test()
             print("ok", name)
+
+
+def test_mutation_changes_one_gene_and_keeps_weights_positive():
+    random.seed(0)
+    parents = [[1.0, 10.0, 0.1, 5.0], [0.0, 0.0, 0.0, 0.0]]
+    for _ in range(50):
+        for parent, child in zip(parents, mutation(parents)):
+            assert sum(a != b for a, b in zip(parent, child)) <= 1
+            assert min(child) >= 0.0
+    assert parents == [[1.0, 10.0, 0.1, 5.0], [0.0, 0.0, 0.0, 0.0]]
+
+
+def test_cross_over_keeps_each_gene_in_place():
+    random.seed(0)
+    p1, p2 = [1, 2, 3, 4], [5, 6, 7, 8]
+    for _ in range(20):
+        for child in cross_over([p1, p2]):
+            assert all(gene in (a, b) for gene, a, b in zip(child, p1, p2))
+
+
+def test_selection_keeps_the_two_best_and_drops_duplicates():
+    scores = {(1,): 0.5, (2,): 0.2, (3,): 0.9}
+    best, parents = selection([[1], [2], [2], [3]], lambda pop: scores[tuple(pop)])
+    assert best == (0.2, [2])
+    assert parents == [[2], [1]]
+
+
+def test_selection_still_returns_two_parents_when_all_are_the_same():
+    best, parents = selection([[1], [1]], lambda pop: 0.5)
+    assert parents == [[1], [1]]

@@ -71,7 +71,7 @@ def slots(count):
     return [LEFT + step * index + (step - BAR) / 2 for index in range(count)]
 
 
-def win_rate_chart(rows):
+def win_rate_chart(rows, rival="v0"):
     plot_height = HEIGHT - TOP - BOTTOM
     bottom = TOP + plot_height
     xs = slots(len(rows))
@@ -84,8 +84,8 @@ def win_rate_chart(rows):
         body.append(f'<text class="value" x="{x + BAR / 2}" y="{top - 8}" text-anchor="middle">{rate:.0f}%</text>')
     games = rows[0]["games"]
     return frame(
-        "Win rate against v0",
-        f"{games} games per version, sides swapped each game; 50% would mean no better than v0",
+        f"Win rate against {rival}",
+        f"{games} games per version, sides swapped each game; 50% would mean no better than {rival}",
         100,
         [0, 25, 50, 75, 100],
         lambda tick: f"{tick}%",
@@ -136,11 +136,60 @@ def deaths_chart(rows):
     )
 
 
+def ga_rows():
+    with (RESULTS / "ga_log.csv").open(newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def fitness_chart(rows):
+    plot_height = HEIGHT - TOP - BOTTOM
+    width = WIDTH - LEFT - RIGHT
+    step = width / len(rows)
+    xs = [LEFT + step * index + step / 2 for index in range(len(rows))]
+    ys = [TOP + plot_height * (1 - float(row["win_rate"])) for row in rows]
+    baseline = TOP + plot_height / 2
+    body = [
+        f'<line x1="{LEFT}" x2="{WIDTH - RIGHT}" y1="{baseline}" y2="{baseline}" stroke="var(--series-2)" '
+        f'stroke-width="1.5" stroke-dasharray="5 4"/>',
+        f'<rect x="{LEFT}" y="60" width="10" height="10" rx="2" fill="var(--series-1)"/>',
+        f'<text class="legend" x="{LEFT + 16}" y="69">Best weights so far</text>',
+        f'<rect x="{LEFT + 150}" y="64" width="10" height="2" fill="var(--series-2)"/>',
+        f'<text class="legend" x="{LEFT + 166}" y="69">v2 level (50%)</text>',
+        f'<polyline points="{" ".join(f"{x},{y}" for x, y in zip(xs, ys))}" fill="none" stroke="var(--series-1)" '
+        f'stroke-width="2" stroke-linejoin="round"/>',
+    ]
+    for x, y, row in zip(xs, ys, rows):
+        weights = ", ".join(f"{gene} {row[gene]}" for gene in ("space", "length", "health", "food"))
+        tip = f'generation {row["generation"]}: {float(row["win_rate"]):.0%} against v2 ({weights})'
+        body.append(f'<circle cx="{x}" cy="{y}" r="3.5" fill="var(--series-1)"><title>{tip}</title></circle>')
+    body.append(
+        f'<text class="value" x="{xs[-1]}" y="{ys[-1] - 10}" text-anchor="middle">{float(rows[-1]["win_rate"]):.0%}</text>'
+    )
+    every = max(1, -(-len(rows) // 15))
+    names = [(x - BAR / 2, row["generation"]) for index, (x, row) in enumerate(zip(xs, rows)) if index % every == 0]
+    return frame(
+        "GA fitness: win rate against v2 by generation",
+        "Best weights found so far, scored on the same games every time",
+        100,
+        [0, 25, 50, 75, 100],
+        lambda tick: f"{tick}%",
+        names,
+        body,
+    )
+
+
 def main():
     rows = latest_rows()
     (RESULTS / "win_rate.svg").write_text(win_rate_chart(rows), encoding="utf-8")
     (RESULTS / "deaths.svg").write_text(deaths_chart(rows), encoding="utf-8")
     print("wrote", RESULTS / "win_rate.svg", "and", RESULTS / "deaths.svg")
+    rows_v2 = latest_rows("v2")
+    if rows_v2:
+        (RESULTS / "win_rate_vs_v2.svg").write_text(win_rate_chart(rows_v2, "v2"), encoding="utf-8")
+        print("wrote", RESULTS / "win_rate_vs_v2.svg")
+    if (RESULTS / "ga_log.csv").exists():
+        (RESULTS / "ga_fitness.svg").write_text(fitness_chart(ga_rows()), encoding="utf-8")
+        print("wrote", RESULTS / "ga_fitness.svg")
 
 
 if __name__ == "__main__":
